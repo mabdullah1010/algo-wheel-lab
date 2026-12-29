@@ -40,5 +40,10 @@
 - `pipeline/common/fixedpoint.py` and `symbols.py`, 25 tests, written test-first. Three planted bugs (float tick multiply, loose tolerance, truncation) each fail a test. On 2024-02-14, all three symbols' trade and quote prices and quantities (220M values) convert and round-trip exactly. Full suite 32 passed, ruff clean.
 - Needs user review: the hand-worked examples in `tests/python/test_fixedpoint.py`.
 
+### Card 1.2 done (2026-12-29)
+- Converter, verifier and 27 tests (written first). LINKUSDT 2024-02-14: quotes 3,895,175 rows and trades 879,296 rows, source metadata equals converted equals round-trip verified. Output is 3 times smaller (zstd), 2.7 s, 444 MB peak memory. Five planted bugs each fail a test. Full suite 59 passed, ruff clean.
+- Needs user review: hand-worked values in `tests/python/test_convert_day.py` (LINK scales 1000 and 100, epoch 1707868800 for 2024-02-14).
+- Limit: the converter requires a sorted source and stops at the first row that goes backwards. Raw December zips need a sort path (card 1.8).
+
 ### Next: milestone 1 (data layer)
 Start with LINKUSDT, one symbol-day. Re-encode to integer ticks and lots, keep both quote clocks, write the quality report, then read the file from C++ through Arrow. Add `arrow` to vcpkg.json with a line in docs/decisions.md first.

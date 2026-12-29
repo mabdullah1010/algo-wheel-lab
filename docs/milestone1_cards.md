@@ -7,7 +7,7 @@ Gate (from the plan):
 2. C++ and Python compute the same checksum for a day.
 3. A corrupted test file is rejected with a clear reason.
 
-Status: ACCEPTED on 2026-12-29 (all seven decisions M1-a to M1-g taken as recommended). Cards are built one at a time. Done so far: 1.1 (awaiting the user's review of its worked examples). Per the plan's loop, correct this plan before any code is written. Items marked **YOU** are yours to write or decide, because the plan reserves them for you.
+Status: ACCEPTED on 2026-12-29 (all seven decisions M1-a to M1-g taken as recommended). Cards are built one at a time. Done so far: 1.1 (awaiting the user's review of its worked examples) and 1.2. Per the plan's loop, correct this plan before any code is written. Items marked **YOU** are yours to write or decide, because the plan reserves them for you.
 
 ## What the consulting code gives us (read on 2026-12-29)
 
@@ -60,7 +60,7 @@ Each card is one agent session. Tests first, then code. Each ends with the exact
 - Must not: round silently. The tolerance is 1e-6 of a tick or lot.
 - **YOU:** review the worked examples in the test before it is trusted.
 
-**1.2 Convert one LINKUSDT day (2024-02-14).**
+**1.2 Convert one LINKUSDT day (2024-02-14). DONE 2026-12-29.** Files: `pipeline/common/schema.py`, `pipeline/convert/convert_day.py`, `pipeline/convert/verify.py`, `tests/python/test_convert_day.py` (27 tests). Run: `python -m pipeline.convert.convert_day --symbol LINKUSDT --date 2024-02-14`. The source must already be sorted (spec D5). The December raw zips are not, so card 1.8 adds a sort path.
 - Reads `parquet_all`, writes the schema above to `data/`.
 - Must pass: row count in equals row count out, for trades and quotes. Round-trip: converting the integers back to floats reproduces the source columns exactly.
 - Evidence: counts printed next to the source Parquet metadata.
