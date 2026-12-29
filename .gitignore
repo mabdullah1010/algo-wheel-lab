@@ -1,0 +1,91 @@
+# Markdown files (anywhere in the repo)
+*.md
+*.markdown
+
+# Data files / datasets
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.arrow
+*.orc
+*.avro
+*.json.gz
+*.jsonl
+*.ndjson
+*.xls
+*.xlsx
+*.xlsm
+*.sav
+*.dta
+*.sas7bdat
+*.rds
+*.rdata
+*.RData
+*.h5
+*.hdf5
+*.hdf
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.joblib
+*.db
+*.sqlite
+*.sqlite3
+*.mat
+*.tfrecord
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.pb
+*.bin
+
+# Archives / heavy files
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.bz2
+*.xz
+*.7z
+*.rar
+*.iso
+*.dmg
+
+# Media
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.wav
+*.mp3
+
+# Data directories
+data/
+datasets/
+dataset/
+raw_data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets
+.env
