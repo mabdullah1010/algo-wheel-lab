@@ -18,6 +18,8 @@ MAX_EXACT = 2**53
 class OffGridError(ValueError):
     """A value cannot be represented exactly as a whole number of ticks or lots."""
 
+    code = "OFF_GRID_VALUE"
+
 
 def _check_scale(scale):
     if isinstance(scale, bool) or not isinstance(scale, int | np.integer) or scale <= 0:

@@ -45,5 +45,16 @@
 - Needs user review: hand-worked values in `tests/python/test_convert_day.py` (LINK scales 1000 and 100, epoch 1707868800 for 2024-02-14).
 - Limit: the converter requires a sorted source and stops at the first row that goes backwards. Raw December zips need a sort path (card 1.8).
 
+### Card 1.3 done (2026-12-29)
+- `pipeline/quality/{counts,metrics,report}.py` and 24 tests (written first). On LINKUSDT 2024-02-14 every count and metric that the consulting integrity log also reports agrees (row counts, ID jumps 14, lag 6, 18, 1480 ms, max gap 2.846 s, one-tick share 0.998096, half spread 0.248924 bps, median mid 20.1475). Eight planted bugs each fail a test. Full suite 83 passed, ruff clean.
+- Real reports: 14 Feb quotes "ok"; 3 Jan and 28 Feb quotes "warn" with QUOTE_GAPS and STALE_QUOTES; trades "warn" for ID jumps.
+- Memory: about 740 MB peak for a LINK day. ETH days have 5 to 13 times as many quote rows, so measure the biggest ETH day in card 1.7 before the week run.
+
+### Card 1.4 done (2026-12-29)
+- `pipeline/ingest.py` plus 17 corruption tests (written first): 11 kinds of damage, each rejected with exactly one reason, a distinct code and a readable message. A clean day is accepted, a failed file leaves no output, a rerun after fixing the source is accepted. Six planted bugs each fail a test. Full suite 100 passed, ruff clean.
+- Real day: LINKUSDT 2024-02-14 accepted with the stated row counts. A copy truncated to 30 MB is rejected as SOURCE_UNREADABLE. A wrong stated count is rejected as ROW_COUNT_MISMATCH.
+- Gate item 3 (a corrupted file is rejected with a clear reason) is met. Items 1 (row counts vs the raw zips) and 2 (C++ and Python checksum) remain.
+- Cards 1.3 and 1.4 are not committed yet.
+
 ### Next: milestone 1 (data layer)
 Start with LINKUSDT, one symbol-day. Re-encode to integer ticks and lots, keep both quote clocks, write the quality report, then read the file from C++ through Arrow. Add `arrow` to vcpkg.json with a line in docs/decisions.md first.

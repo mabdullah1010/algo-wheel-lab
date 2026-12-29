@@ -26,11 +26,18 @@ from pipeline.common.symbols import SYMBOLS
 
 
 class ConversionError(Exception):
-    """The source file cannot be converted, and the message says why."""
+    """The source file cannot be converted. `code` names the kind of problem (see ingest.py)."""
+
+    def __init__(self, message, code="CONVERSION_ERROR"):
+        super().__init__(message)
+        self.code = code
 
 
 class SourceNotSortedError(ConversionError):
     """The source is not in the order the spec requires."""
+
+    def __init__(self, message):
+        super().__init__(message, "SOURCE_NOT_SORTED")
 
 
 @dataclass(frozen=True)
@@ -65,7 +72,9 @@ TRADE_SOURCE = [
 def _column(table, name, src):
     col = table.column(name)
     if col.null_count:
-        raise ConversionError(f"{src}: column {name!r} has {col.null_count} null value(s)")
+        raise ConversionError(
+            f"{src}: column {name!r} has {col.null_count} null value(s)", "NULL_VALUE"
+        )
     return col.combine_chunks()
 
 
@@ -75,19 +84,25 @@ def _read(table, name, kind, spec, src, group_start):
         t = col.type
         if not (pa.types.is_timestamp(t) and t.unit == "ms"):
             raise ConversionError(
-                f"{src}: column {name!r} is {t}, expected a millisecond timestamp"
+                f"{src}: column {name!r} is {t}, expected a millisecond timestamp", "SOURCE_SCHEMA"
             )
         return col.cast(pa.int64()).to_numpy()
     if kind == "int":
         if col.type != pa.int64():
-            raise ConversionError(f"{src}: column {name!r} is {col.type}, expected int64")
+            raise ConversionError(
+                f"{src}: column {name!r} is {col.type}, expected int64", "SOURCE_SCHEMA"
+            )
         return col.to_numpy()
     if kind == "bool":
         if col.type != pa.bool_():
-            raise ConversionError(f"{src}: column {name!r} is {col.type}, expected bool")
+            raise ConversionError(
+                f"{src}: column {name!r} is {col.type}, expected bool", "SOURCE_SCHEMA"
+            )
         return col.to_numpy(zero_copy_only=False)
     if col.type != pa.float64():
-        raise ConversionError(f"{src}: column {name!r} is {col.type}, expected double")
+        raise ConversionError(
+            f"{src}: column {name!r} is {col.type}, expected double", "SOURCE_SCHEMA"
+        )
     scale = spec.price_scale if kind == "price" else spec.qty_scale
     try:
         return to_ints(col.to_numpy(), scale, name)
@@ -125,14 +140,23 @@ def _check_order(src, names, keys, previous, start_row):
 
 def _convert(kind, src, dst, symbol, source_cols, schema, build, order_names, order_keys):
     if symbol not in SYMBOLS:
-        raise ConversionError(f"unknown symbol {symbol!r}; known: {', '.join(SYMBOLS)}")
+        raise ConversionError(
+            f"unknown symbol {symbol!r}; known: {', '.join(SYMBOLS)}", "UNKNOWN_SYMBOL"
+        )
     spec = SYMBOLS[symbol]
     src, dst = Path(src), Path(dst)
-    pf = pq.ParquetFile(src)
+    try:
+        pf = pq.ParquetFile(src)
+    except FileNotFoundError as err:
+        raise ConversionError(f"{src}: file not found", "SOURCE_MISSING") from err
+    except (OSError, pa.ArrowException) as err:
+        raise ConversionError(
+            f"{src}: cannot be read as Parquet ({type(err).__name__}: {err})", "SOURCE_UNREADABLE"
+        ) from err
     present = set(pf.schema_arrow.names)
     for name, _ in source_cols:
         if name not in present:
-            raise ConversionError(f"{src}: missing column {name!r}")
+            raise ConversionError(f"{src}: missing column {name!r}", "SOURCE_SCHEMA")
 
     dst.parent.mkdir(parents=True, exist_ok=True)
     tmp = dst.with_name(f".{dst.name}.tmp-{os.getpid()}")
@@ -144,7 +168,13 @@ def _convert(kind, src, dst, symbol, source_cols, schema, build, order_names, or
             tmp, schema, compression="zstd", compression_level=ZSTD_LEVEL, use_dictionary=False
         )
         for g in range(pf.num_row_groups):
-            table = pf.read_row_group(g, columns=[name for name, _ in source_cols])
+            try:
+                table = pf.read_row_group(g, columns=[name for name, _ in source_cols])
+            except (OSError, pa.ArrowException) as err:
+                raise ConversionError(
+                    f"{src}: row group {g} cannot be read ({type(err).__name__}: {err})",
+                    "SOURCE_UNREADABLE",
+                ) from err
             values = {
                 name: _read(table, name, how, spec, src, rows_in) for name, how in source_cols
             }

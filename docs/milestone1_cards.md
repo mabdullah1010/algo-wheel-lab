@@ -7,7 +7,7 @@ Gate (from the plan):
 2. C++ and Python compute the same checksum for a day.
 3. A corrupted test file is rejected with a clear reason.
 
-Status: ACCEPTED on 2026-12-29 (all seven decisions M1-a to M1-g taken as recommended). Cards are built one at a time. Done so far: 1.1 (awaiting the user's review of its worked examples) and 1.2. Per the plan's loop, correct this plan before any code is written. Items marked **YOU** are yours to write or decide, because the plan reserves them for you.
+Status: ACCEPTED on 2026-12-29 (all seven decisions M1-a to M1-g taken as recommended). Cards are built one at a time. Done so far: 1.1 (awaiting the user's review of its worked examples), 1.2, 1.3 and 1.4. Per the plan's loop, correct this plan before any code is written. Items marked **YOU** are yours to write or decide, because the plan reserves them for you.
 
 ## What the consulting code gives us (read on 2026-12-29)
 
@@ -65,13 +65,13 @@ Each card is one agent session. Tests first, then code. Each ends with the exact
 - Must pass: row count in equals row count out, for trades and quotes. Round-trip: converting the integers back to floats reproduces the source columns exactly.
 - Evidence: counts printed next to the source Parquet metadata.
 
-**1.3 Quality report.**
+**1.3 Quality report. DONE 2026-12-29.** Files: `pipeline/quality/{counts,metrics,report}.py`, `tests/python/test_quality_report.py` (24 tests). Run: `python -m pipeline.quality.report --symbol LINKUSDT --date 2024-02-14 --data data` (writes `data/reports/<kind>/<symbol>/<date>.json`, exits 1 on a rejection). Severity is the `RULES` table in `report.py`.
 - One JSON report per file: counts and the checks in the table above, plus the spec checks (tick grid, crossed or locked, timestamp order, gaps over 30 s, quote lag over 1 s with the share by hour, funding-time lag).
 - Reports are descriptive. They never change the data.
 - Must pass: on the card 1.2 day, the numbers equal the consulting `integrity` log for that day, where both measure the same thing.
 - **YOU:** decide, for each check, whether a failure rejects the file or only warns. I propose: reject on wrong row count, crossed book, off-grid price, unreadable file or wrong schema. Warn on ID jumps, gaps and lag.
 
-**1.4 Corrupted-file tests.**
+**1.4 Corrupted-file tests. DONE 2026-12-29.** Files: `pipeline/ingest.py` (convert, verify, quality report, one verdict), small edits to `convert_day.py` and `fixedpoint.py` (reason codes, clean error for unreadable sources), `tests/python/test_ingest_corruption.py` (17 tests). Run: `python -m pipeline.ingest --symbol LINKUSDT --date 2024-02-14 --src parquet_all --out data`. Gate item 3 is met.
 - Build bad files inside the test's temporary folder, not in `tests/fixtures/`: truncated file, wrong schema, a crossed quote, an off-grid price, rows out of order, a row-count mismatch against a stated count.
 - Must pass: each is rejected with a distinct, readable reason, and a clean file is accepted.
 

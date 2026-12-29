@@ -109,6 +109,35 @@ One entry per decision. IDs match `docs/spec.md`. Dated 2026-12-29 unless noted.
 | M1-g | The December 2023 holdout is sealed like the test split: counts, quality reports and hashes only until the milestone 8 tag | Open access: it would no longer be unseen data |
 | Fixed point | Scale is an integer number of units per 1.0 (ETH price 100, quantity 1000), values must lie within 1e-6 of a unit, and converting back is an integer division, so it reproduces the source floats exactly | Multiplying by a float tick: 247226 * 0.01 is not 2472.26 in floating point |
 
+## Card 1.3: quality report rules (2026-12-29)
+
+| Finding | Severity | Note |
+| --- | --- | --- |
+| Unreadable file, wrong schema, empty file, row count differs from the stated raw count | reject | As accepted |
+| Crossed book, and locked book (bid equal to ask) | reject | Locked added: the plan says the best bid must be *below* the best ask |
+| Rows not in (time, id) order | reject | Added: the converter guarantees order, so a violation means a corrupt or foreign file |
+| Smallest spread is not 1 tick | reject | Added: the integer files cannot be off-grid, so this is the check that the symbol table's tick size matches the data |
+| Trade id jumps, duplicate ids, zero or negative price or quantity | warn | As accepted. Almost every trade file has some id jumps (14 on a quiet day, 3,711 on 3 Jan), so most trade reports read "warn" and the codes carry the information |
+| Quote gaps over 30 s on either clock, quotes more than 1 s late, duplicates, repeated update ids, zero sizes, rows outside the day, negative lag | warn | As accepted |
+| Quotes more than 1 s late within -5 s to +15 s of 00:00, 08:00 or 16:00 UTC | not a warning | Funding-time lag is routine (every day, all symbols). It is described in `metrics.funding_lag` instead, so a clean day reads "ok" |
+
+Findings from running it on real days (LINKUSDT): a clean day reads "ok" for quotes. On 3 Jan the longest quote gap is 823.6 s on the transaction clock against 698.1 s on the event clock. On 28 Feb it is 2,571.8 s (43 minutes) against 562.4 s, because the quotes after the outage carry old transaction times. So the gap check has to use both clocks, which E1 already says.
+
+## Card 1.4: reason codes (2026-12-29)
+
+A day is accepted only if nothing rejects it. Each rejection has a stage, a file kind, a code and a message.
+
+| Stage | Code | Meaning |
+| --- | --- | --- |
+| convert | SOURCE_MISSING, SOURCE_UNREADABLE | File absent, or truncated or not Parquet |
+| convert | SOURCE_SCHEMA | Missing column, wrong type, or timestamps not in milliseconds |
+| convert | NULL_VALUE, OFF_GRID_VALUE | A null, or a price or quantity off the tick or lot grid (also negative or not finite) |
+| convert | SOURCE_NOT_SORTED | Rows out of (time, id) order, with the first row named |
+| verify | ROUND_TRIP_MISMATCH | The converted file differs from its source |
+| quality | ROW_COUNT_MISMATCH, CROSSED_OR_LOCKED_BOOK, TICK_MISMATCH, NOT_SORTED, EMPTY_FILE | Quality report rejections (card 1.3) |
+
+Observation: a file whose rows are all from another day is accepted with a ROWS_OUTSIDE_DAY warning, because the accepted rule only warns. That may be too lenient. Revisit in card 1.7 or 1.8 if it matters.
+
 ## Still open for milestone 0
 
 - Run CI once the repository is pushed, and confirm the `planted-bug-must-fail` job is green and the other jobs pass.
