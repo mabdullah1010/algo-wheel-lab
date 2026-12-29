@@ -96,6 +96,19 @@ One entry per decision. IDs match `docs/spec.md`. Dated 2026-12-29 unless noted.
 | Sanitizers | The planted heap overflow and planted signed overflow are both caught by the ASan and UBSan build (local run). The clean sanitizer build passes | CI job `planted-bug-must-fail` repeats this. It has not run yet, because nothing is pushed |
 | Stats purity | A test fails if `cpp/stats` includes I/O, threading, Arrow, GoogleTest or network headers, or its CMake file calls `find_package` or `FetchContent` | Checked locally: passes on the clean tree, fails on each planted violation |
 
+## Milestone 1 decisions (2026-12-29)
+
+| ID | Decision | Rejected alternative and why |
+| --- | --- | --- |
+| M1-a | Converted data in `data/{trades,quotes}/<SYMBOL>/<date>.parquet`, gitignored. `parquet_all/` stays untouched | Overwriting `parquet_all`: loses the source for cross-checks |
+| M1-b | Convert Jan to Mar from `parquet_all`. Compare row counts with the raw zips for the gate | Reconverting from zips: slower, and `parquet_all` is already checked |
+| M1-c | The all-symbols week is 15 to 21 Jan 2024 | A week with news days or the 3 Jan outage |
+| M1-d | Add `arrow` (with `parquet` and `zstd`) through vcpkg for the C++ reader | Hand-written Parquet reader: not worth it |
+| M1-e | Checksum: FNV-1a 64-bit over the little-endian bytes of each integer column in a fixed column order, row by row | A library hash: another dependency on both sides |
+| M1-f | zstd compression, level 3 | Snappy: larger files, no speed need |
+| M1-g | The December 2023 holdout is sealed like the test split: counts, quality reports and hashes only until the milestone 8 tag | Open access: it would no longer be unseen data |
+| Fixed point | Scale is an integer number of units per 1.0 (ETH price 100, quantity 1000), values must lie within 1e-6 of a unit, and converting back is an integer division, so it reproduces the source floats exactly | Multiplying by a float tick: 247226 * 0.01 is not 2472.26 in floating point |
+
 ## Still open for milestone 0
 
 - Run CI once the repository is pushed, and confirm the `planted-bug-must-fail` job is green and the other jobs pass.

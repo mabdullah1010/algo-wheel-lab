@@ -14,6 +14,8 @@ NEVER
 - Open, plot or summarise costs from the test split (1 to 30 March 2024)
   before the milestone 8 tag exists. The pipeline may process those files;
   only row counts, quality reports and hashes may be looked at.
+- Open, plot or summarise costs from the December 2023 holdout (raw_late2023/)
+  before the milestone 8 tag exists. Same rule as the test split above.
 - Use float or double for prices or quantities in cpp/core or book logic.
 - Add I/O, threads or dependencies to cpp/stats.
 - Report a performance or accuracy number you did not just measure.
