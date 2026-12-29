@@ -2,6 +2,11 @@
 *.md
 *.markdown
 
+# Exceptions: project documentation that should be on GitHub
+!AGENTS.md
+!docs/
+!docs/*.md
+
 # Data files / datasets
 *.csv
 *.tsv
