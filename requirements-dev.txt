@@ -1,0 +1,8 @@
+# Tools for development and tests. Pipeline dependencies (PySpark, Airflow,
+# LightGBM) are added in the milestones that need them, with a line in docs/decisions.md.
+pytest==9.2.0
+ruff==0.17.8
+clang-format==23.1.8
+numpy==2.6.0
+scipy==1.18.1
+pyarrow==27.0.0

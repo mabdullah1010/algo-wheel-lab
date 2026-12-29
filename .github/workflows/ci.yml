@@ -1,0 +1,73 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+env:
+  # Must match vcpkg.json "builtin-baseline" and versions.toml.
+  VCPKG_COMMIT: 2d936b0c73f29bed136514e801335c74c2779203
+  VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: clang-format --dry-run -Werror $(git ls-files '*.cpp' '*.hpp')
+      - run: ruff format --check .
+      - run: ruff check .
+
+  python:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+
+  cpp:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [release, asan]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: microsoft/vcpkg
+          ref: ${{ env.VCPKG_COMMIT }}
+          path: vcpkg
+      - run: ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }} -j
+      - run: ctest --preset ${{ matrix.preset }}
+
+  # The gate for milestone 0: a deliberately planted memory bug and a planted
+  # undefined-behaviour bug must make the sanitizer build FAIL. This job passes
+  # only when the tests fail, so a broken sanitizer setup turns it red.
+  planted-bug-must-fail:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: microsoft/vcpkg
+          ref: ${{ env.VCPKG_COMMIT }}
+          path: vcpkg
+      - run: ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+      - run: cmake --preset asan-planted-bug
+      - run: cmake --build --preset asan-planted-bug -j
+      - name: Sanitizers must fire
+        run: |
+          if ctest --preset asan-planted-bug; then
+            echo "Planted bugs were NOT detected: sanitizer setup is broken" >&2
+            exit 1
+          fi

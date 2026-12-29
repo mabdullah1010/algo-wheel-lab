@@ -89,3 +89,13 @@ Thumbs.db
 
 # Secrets
 .env
+
+# Build outputs and local tooling
+build/
+vcpkg_installed/
+CMakeUserPresets.json
+compile_commands.json
+.ruff_cache/
+
+# Downloaded raw Binance files (zips and checksums; see DATA_NOTICE.txt)
+raw_late2023/

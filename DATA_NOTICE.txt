@@ -1,0 +1,20 @@
+Data notice
+
+This project uses market data from Binance Vision (https://data.binance.vision):
+USD-M futures bookTicker and trades files for ETHUSDT, LINKUSDT and MATICUSDT.
+
+Binance Vision Dataset Terms, version 1.1 (last updated 21 December 2026), apply to the
+data and to anything derived from it, including charts, models and indicators. In short:
+
+- The datasets are licensed CC BY-NC-SA 4.0. Any redistributed derivative work must
+  credit Binance Vision and be licensed under the same CC BY-NC-SA 4.0 terms.
+- Allowed uses are academic research, non-monetised educational projects, personal
+  historical backtesting and non-commercial open-source data science.
+- The raw datasets and derivative data feeds must not be redistributed, hosted or sold.
+- The name "Binance" must not be used to imply sponsorship or endorsement.
+
+This repository therefore contains no raw or re-encoded market data (parquet_all/ is
+ignored by git), and the public website ships aggregated results only.
+
+Coinbase live feed (milestone 10): Coinbase market data terms apply. Read them before
+displaying or sharing any live data outside this project.

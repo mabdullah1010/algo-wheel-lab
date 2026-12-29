@@ -1,0 +1,23 @@
+# Tool versions in one place. Change a line here, in CI, and in docs/decisions.md together.
+
+[cpp]
+standard = "C++20"
+compiler = "GCC 13.3 (Ubuntu 24.04)"
+cmake_minimum = "3.28"
+vcpkg_baseline = "2d936b0c73f29bed136514e801335c74c2779203"   # vcpkg commit of 2026-12-29
+test_framework = "GoogleTest (from vcpkg, resolved by the baseline)"
+sanitizers = "AddressSanitizer + UndefinedBehaviorSanitizer, -fno-sanitize-recover=all"
+
+[python]
+version = "3.12"          # project requires >=3.11,<3.13; the system default here is 3.14
+venv = ".venv, created with: uv venv --python 3.12 .venv"
+dev_requirements = "requirements-dev.txt"
+
+# Pipeline tools. Not installed yet. Latest releases on PyPI on 2026-12-29, to be
+# installed and tested in milestone 6. The plan needs Airflow >= 2.11, PySpark >= 4.0
+# and Python >= 3.11, and all of these satisfy it.
+[pipeline_planned]
+pyspark = "4.3.0"
+apache-airflow = "3.4.1"
+apache-airflow-providers-apache-spark = "6.4.0"
+lightgbm = "4.7.0"
